@@ -1,44 +1,241 @@
+@use './checagem-comum' as *;
+
 :host {
   display: block;
   min-height: 100%;
 }
 
-.cabecalho {
-  height: auto;
-  padding: 12px 16px 14px;
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-}
+@include cabecalho-checagem;
+@include selos-checagem;
 
-.cabecalho__titulo {
-  font: var(--mat-sys-title-medium);
+.seletor-arquivo {
+  display: none;
 }
 
 .conteudo {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 48px 24px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
 }
 
-.aviso__icone {
+.conteudo--abrir {
+  align-items: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.abrir__icone {
   width: 48px;
   height: 48px;
   font-size: 48px;
   color: var(--mat-sys-primary);
 }
 
-.aviso__titulo {
+.abrir__titulo {
   margin: 0;
-  font: var(--mat-sys-title-medium);
-  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-title-large);
 }
 
-.aviso__texto {
+.abrir__texto {
   margin: 0;
-  max-width: 320px;
+  max-width: 420px;
   font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.abrir__texto--privacidade {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--mat-sys-surface-container);
+  text-align: left;
+
+  mat-icon {
+    flex: none;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.abrir__botao {
+  margin-top: 8px;
+}
+
+.erro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  max-width: 420px;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-medium);
+  text-align: left;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.filtros__busca {
+  flex: 1 1 100%;
+}
+
+.filtros__situacao {
+  flex: 1 1 180px;
+}
+
+.filtros__andamento {
+  flex: 1 1 auto;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.contador {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contrato {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.contrato__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+.contrato__codigo {
+  margin-right: 4px;
+  font: var(--mat-sys-title-medium);
+}
+
+.contrato__imovel {
+  font: var(--mat-sys-body-large);
+}
+
+.contrato__locatarios,
+.contrato__datas {
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.contrato__progresso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font: var(--mat-sys-label-medium);
+}
+
+.vazio {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+.acoes__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nota {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.apagar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.conteudo--abrir .apagar {
+  align-items: center;
+}
+
+.apagar__pergunta {
+  margin: 0;
+  max-width: 420px;
+  font: var(--mat-sys-body-medium);
+}
+
+.apagar__botoes {
+  display: flex;
+  gap: 8px;
+}
+
+.apagar__confirmar {
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.apagar__botao {
+  color: var(--mat-sys-error);
 }

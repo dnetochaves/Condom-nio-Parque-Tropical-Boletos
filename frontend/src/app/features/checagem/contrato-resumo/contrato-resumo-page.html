@@ -1,0 +1,43 @@
+@if (contrato(); as c) {
+  <mat-toolbar class="cabecalho">
+    <a mat-icon-button [routerLink]="['/checagem', c.codigo]" aria-label="Voltar para o contrato">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="cabecalho__conteudo">
+      <span class="cabecalho__titulo">Resumo do contrato {{ c.codigo }}</span>
+      <span class="cabecalho__info">{{ resumo().concluido ? 'Validação concluída' : 'Validação em andamento' }}</span>
+    </div>
+  </mat-toolbar>
+
+  <main class="conteudo">
+    <ul class="contagens" aria-label="Contagem por situação">
+      <li class="contagem contagem--correto"><strong>{{ resumo().corretos }}</strong> corretos</li>
+      <li class="contagem contagem--incorreto"><strong>{{ resumo().incorretos }}</strong> incorretos</li>
+      <li class="contagem contagem--nao-consta"><strong>{{ resumo().naoConsta }}</strong> não constam</li>
+      <li class="contagem contagem--pendente"><strong>{{ resumo().pendentes }}</strong> pendentes</li>
+    </ul>
+
+    @if (resumo().pendentes > 0) {
+      <p class="nota">Ainda há itens pendentes: a exportação sairá como validação parcial.</p>
+    }
+
+    <section class="exportar" aria-labelledby="titulo-exportar">
+      <h2 id="titulo-exportar">Exportar</h2>
+      <p class="nota">
+        Os arquivos são gerados neste aparelho; nada é enviado pela internet. Eles contêm dados pessoais: compartilhe só
+        com quem precisa.
+      </p>
+      <button mat-flat-button type="button" (click)="exportarJson()">
+        <mat-icon>data_object</mat-icon> Baixar validação (JSON)
+      </button>
+      <button mat-stroked-button type="button" (click)="exportarPlanilha()">
+        <mat-icon>table_view</mat-icon> Baixar planilha de correções (CSV)
+      </button>
+    </section>
+
+    <nav class="navegacao">
+      <a mat-button [routerLink]="['/checagem', c.codigo]"><mat-icon>edit</mat-icon> Voltar ao contrato</a>
+      <a mat-button routerLink="/checagem"><mat-icon>list</mat-icon> Lista de contratos</a>
+    </nav>
+  </main>
+}

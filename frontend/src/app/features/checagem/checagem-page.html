@@ -1,9 +1,163 @@
 <mat-toolbar class="cabecalho">
-  <span class="cabecalho__titulo">Checagem</span>
+  <div class="cabecalho__conteudo">
+    <span class="cabecalho__titulo">Checagem</span>
+    @if (validacao.carregado()) {
+      <span class="cabecalho__info"
+        >Validação de contratos &bull; {{ validacao.contratos().length }} contratos &bull;
+        {{ totalConcluidos() }} concluídos</span
+      >
+    } @else {
+      <span class="cabecalho__info">Validação de contratos</span>
+    }
+  </div>
 </mat-toolbar>
 
-<main class="conteudo">
-  <mat-icon class="aviso__icone">check_circle</mat-icon>
-  <p class="aviso__titulo">Em breve</p>
-  <p class="aviso__texto">Aqui vamos conferir alguns dados do condomínio. Esta parte ainda está sendo construída.</p>
-</main>
+<!-- Fica fora dos blocos para poder ser aberto de qualquer estado da tela. -->
+<input
+  #seletorArquivo
+  type="file"
+  accept=".json,application/json"
+  class="seletor-arquivo"
+  aria-label="Arquivo de contratos"
+  (change)="abrirArquivo($event)"
+/>
+
+@if (!validacao.carregado()) {
+  <main class="conteudo conteudo--abrir">
+    <mat-icon class="abrir__icone" aria-hidden="true">fact_check</mat-icon>
+    <h1 class="abrir__titulo">Conferência dos dados dos contratos</h1>
+    <p class="abrir__texto">
+      Abra o arquivo <strong>contratos.json</strong> que está neste aparelho para conferir, campo a campo, os dados
+      extraídos dos contratos de locação.
+    </p>
+    <p class="abrir__texto abrir__texto--privacidade">
+      <mat-icon aria-hidden="true">lock</mat-icon>
+      <span
+        >O arquivo é lido só neste aparelho: nada é enviado para a internet. Suas marcações ficam salvas como rascunho
+        neste navegador.</span
+      >
+    </p>
+
+    <button mat-flat-button type="button" class="abrir__botao" (click)="seletorArquivo.click()">
+      <mat-icon>folder_open</mat-icon> Abrir arquivo de contratos
+    </button>
+
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert"><mat-icon aria-hidden="true">error</mat-icon> {{ mensagem }}</p>
+    }
+
+    <ng-container *ngTemplateOutlet="apagar" />
+  </main>
+} @else {
+  <main class="conteudo">
+    <section class="filtros" aria-label="Filtros da lista">
+      <mat-form-field appearance="outline" class="filtros__busca" subscriptSizing="dynamic">
+        <mat-label>Buscar por código ou nome</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput #campoBusca [value]="filtros().busca" (input)="filtrar({ busca: campoBusca.value })" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filtros__situacao" subscriptSizing="dynamic">
+        <mat-label>Situação do prazo</mat-label>
+        <mat-select [value]="filtros().situacao" (selectionChange)="filtrar({ situacao: $event.value })">
+          <mat-option value="todas">Todas</mat-option>
+          @for (situacao of situacoes; track situacao[0]) {
+            <mat-option [value]="situacao[0]">{{ situacao[1] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-button-toggle-group
+        class="filtros__andamento"
+        hideSingleSelectionIndicator
+        aria-label="Andamento da validação"
+        [value]="filtros().andamento"
+        (change)="definirAndamento($event.value)"
+      >
+        <mat-button-toggle value="todos">Todos</mat-button-toggle>
+        <mat-button-toggle value="pendentes">Pendentes</mat-button-toggle>
+        <mat-button-toggle value="concluidos">Concluídos</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <mat-checkbox [checked]="filtros().comAlertas" (change)="filtrar({ comAlertas: $event.checked })"
+        >Só com alertas</mat-checkbox
+      >
+    </section>
+
+    <p class="contador" aria-live="polite">
+      {{ contratosVisiveis().length }} de {{ validacao.contratos().length }} contratos
+    </p>
+
+    <ul class="lista">
+      @for (contrato of contratosVisiveis(); track contrato.codigo) {
+        @let p = progresso(contrato);
+        <li>
+          <a class="contrato" [routerLink]="['/checagem', contrato.codigo]">
+            <div class="contrato__topo">
+              <span class="contrato__codigo">{{ contrato.codigo }}</span>
+              <span class="selo" [class]="'selo selo--' + contrato.status_prazo">{{
+                rotulosPrazo[contrato.status_prazo]
+              }}</span>
+              @if (contarAlertas(contrato); as alertas) {
+                <span class="selo selo--alertas"
+                  ><mat-icon aria-hidden="true">warning</mat-icon> {{ alertas }}
+                  {{ alertas === 1 ? 'alerta' : 'alertas' }}</span
+                >
+              }
+              @if (p.concluido) {
+                <span class="selo selo--concluido"><mat-icon aria-hidden="true">task_alt</mat-icon> Concluído</span>
+              }
+            </div>
+            <span class="contrato__imovel">{{ valorCampo(contrato, 'unidade') || 'Imóvel não informado' }}</span>
+            <span class="contrato__locatarios">{{ nomesLocatarios(contrato) }}</span>
+            <span class="contrato__datas"
+              >{{ valorCampo(contrato, 'inicio') || '—' }} a {{ valorCampo(contrato, 'fim') || '—' }}</span
+            >
+            <div class="contrato__progresso">
+              <mat-progress-bar mode="determinate" [value]="p.pct" aria-hidden="true" />
+              <span>{{ p.marcados }}/{{ p.total }}</span>
+            </div>
+          </a>
+        </li>
+      } @empty {
+        <li class="vazio">Nenhum contrato encontrado com esses filtros.</li>
+      }
+    </ul>
+
+    <section class="acoes" aria-labelledby="titulo-acoes">
+      <h2 id="titulo-acoes">Exportar todos os contratos</h2>
+      <p class="nota">Arquivos gerados neste aparelho, com dados pessoais: compartilhe só com quem precisa.</p>
+      <div class="acoes__botoes">
+        <button mat-flat-button type="button" (click)="exportarTudoJson()">
+          <mat-icon>data_object</mat-icon> Validações (JSON)
+        </button>
+        <button mat-stroked-button type="button" (click)="exportarTudoPlanilha()">
+          <mat-icon>table_view</mat-icon> Planilha de correções (CSV)
+        </button>
+      </div>
+      <button mat-button type="button" (click)="trocarArquivo()"><mat-icon>swap_horiz</mat-icon> Trocar arquivo</button>
+      <ng-container *ngTemplateOutlet="apagar" />
+    </section>
+  </main>
+}
+
+<ng-template #apagar>
+  <div class="apagar">
+    @if (confirmandoApagar()) {
+      <p class="apagar__pergunta" role="alert">
+        Apagar todas as marcações, correções e comentários salvos neste aparelho? Isso não pode ser desfeito.
+      </p>
+      <div class="apagar__botoes">
+        <button mat-flat-button type="button" class="apagar__confirmar" (click)="apagarDados()">Apagar</button>
+        <button mat-button type="button" (click)="confirmandoApagar.set(false)">Cancelar</button>
+      </div>
+    } @else {
+      <button mat-button type="button" class="apagar__botao" (click)="confirmandoApagar.set(true)">
+        <mat-icon>delete_sweep</mat-icon> Apagar dados deste aparelho
+      </button>
+    }
+    @if (dadosApagados()) {
+      <p class="nota" role="status">Os rascunhos salvos neste aparelho foram apagados.</p>
+    }
+  </div>
+</ng-template>

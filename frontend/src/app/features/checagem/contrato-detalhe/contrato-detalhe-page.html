@@ -1,0 +1,154 @@
+@if (contrato(); as c) {
+  <mat-toolbar class="cabecalho">
+    <a mat-icon-button routerLink="/checagem" aria-label="Voltar para a lista de contratos">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="cabecalho__conteudo">
+      <span class="cabecalho__titulo">Contrato {{ c.codigo }}</span>
+      <span class="cabecalho__info">{{ c.pasta }}</span>
+    </div>
+  </mat-toolbar>
+
+  <main class="conteudo">
+    <section class="origem" aria-label="Documento de origem">
+      @if (rotuloArquivoTipo(); as tipo) {
+        <span class="selo">{{ tipo }}</span>
+      }
+      <span class="selo" [class]="'selo selo--' + c.status_prazo">{{ rotuloPrazo() }}</span>
+      @if (c.arquivo_contrato) {
+        <span class="origem__arquivo"
+          ><mat-icon aria-hidden="true">description</mat-icon> Arquivo: {{ c.arquivo_contrato }}</span
+        >
+      }
+    </section>
+
+    @if (c.arquivo_tipo === 'imagem_ocr') {
+      <p class="aviso aviso--forte" role="note">
+        <mat-icon aria-hidden="true">image_search</mat-icon> Lido por imagem, conferir com atenção.
+      </p>
+    }
+    @if (c.arquivo_tipo === 'docx_nao_assinado') {
+      <p class="aviso" role="note">
+        <mat-icon aria-hidden="true">edit_off</mat-icon> Versão não assinada; confira com o PDF assinado.
+      </p>
+    }
+    @if (c.status_prazo === 'prazo_encerrado') {
+      <p class="aviso" role="note">
+        <mat-icon aria-hidden="true">event_busy</mat-icon> Prazo encerrado: confirmar se houve prorrogação ou rescisão.
+      </p>
+    }
+    @if (reaberto()) {
+      <p class="aviso aviso--forte" role="note">
+        <mat-icon aria-hidden="true">restart_alt</mat-icon> Alguns valores mudaram no arquivo desde a última conferência;
+        esses itens voltaram para pendente.
+      </p>
+    }
+
+    <div class="progresso">
+      <span
+        >{{ resumo().marcados }}/{{ resumo().total }} itens conferidos
+        @if (resumo().pendentes > 0) {
+          &bull; faltam {{ resumo().pendentes }}
+        }
+      </span>
+      @if (resumo().concluido) {
+        <span class="progresso__concluido"><mat-icon aria-hidden="true">task_alt</mat-icon> Concluído</span>
+      }
+      <mat-progress-bar mode="determinate" [value]="progresso()" aria-label="Progresso da conferência" />
+    </div>
+
+    <h2 class="bloco__titulo">Dados do contrato</h2>
+    <div class="bloco">
+      @for (item of camposContrato(); track item.chave) {
+        <app-item-validacao
+          [item]="item"
+          [marcacao]="rascunho().itens[item.chave]"
+          (marcar)="marcar(item.chave, $event)"
+          (corrigir)="corrigir(item.chave, $event)"
+          (comentar)="comentar(item.chave, $event)"
+        />
+      }
+    </div>
+
+    <h2 class="bloco__titulo">Locatários</h2>
+    <div class="bloco">
+      @for (locatario of locatarios(); track locatario.indice) {
+        <mat-card appearance="outlined" class="locatario">
+          <mat-card-header>
+            <mat-icon mat-card-avatar aria-hidden="true">person</mat-icon>
+            <mat-card-title>{{ locatario.nome }}</mat-card-title>
+            <mat-card-subtitle>Locatário {{ locatario.indice + 1 }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content class="bloco">
+            @for (item of locatario.itens; track item.chave) {
+              <app-item-validacao
+                [item]="item"
+                [marcacao]="rascunho().itens[item.chave]"
+                (marcar)="marcar(item.chave, $event)"
+                (corrigir)="corrigir(item.chave, $event)"
+                (comentar)="comentar(item.chave, $event)"
+              />
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @if (qualificacao(); as item) {
+        <mat-expansion-panel class="qualificacao">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon aria-hidden="true">badge</mat-icon> Qualificação dos locatários (contém CPF e RG)
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <app-item-validacao
+              [item]="item"
+              [marcacao]="rascunho().itens[item.chave]"
+              (marcar)="marcar(item.chave, $event)"
+              (corrigir)="corrigir(item.chave, $event)"
+              (comentar)="comentar(item.chave, $event)"
+            />
+          </ng-template>
+        </mat-expansion-panel>
+      }
+    </div>
+
+    @if (alertasGerais().length) {
+      <h2 class="bloco__titulo">Alertas gerais</h2>
+      <ul class="alertas">
+        @for (alerta of alertasGerais(); track $index) {
+          <li class="alertas__item" [class.alertas__item--resolvido]="alertaResolvido(alerta)">
+            <p><mat-icon aria-hidden="true">warning</mat-icon> <span>{{ mascarar(alerta) }}</span></p>
+            <mat-checkbox [checked]="alertaResolvido(alerta)" (change)="alternarAlerta(alerta)">Resolvido</mat-checkbox>
+          </li>
+        }
+      </ul>
+    }
+  </main>
+
+  <footer class="rodape" aria-label="Ações da conferência">
+    <button mat-button type="button" class="rodape__lote" (click)="marcarLote()">
+      <mat-icon>done_all</mat-icon> Marcar todos os campos de confiança alta como corretos
+    </button>
+    <div class="rodape__linha">
+      <button mat-stroked-button type="button" (click)="salvar()"><mat-icon>save</mat-icon> Salvar rascunho</button>
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="resumo().pendentes > 0"
+        [attr.aria-describedby]="resumo().pendentes > 0 ? 'pendencias-restantes' : null"
+        (click)="concluir()"
+      >
+        <mat-icon>task_alt</mat-icon> Concluir validação
+      </button>
+    </div>
+    @if (resumo().pendentes > 0) {
+      <span class="visualmente-oculto" id="pendencias-restantes"
+        >Faltam {{ resumo().pendentes }} {{ resumo().pendentes === 1 ? 'item' : 'itens' }} para concluir.</span
+      >
+    }
+    @if (resumo().concluido) {
+      <a mat-button [routerLink]="['/checagem', c.codigo, 'resumo']" class="rodape__resumo">Ver resumo e exportar</a>
+    }
+  </footer>
+}

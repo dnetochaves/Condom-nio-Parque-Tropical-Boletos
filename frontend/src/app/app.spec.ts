@@ -82,17 +82,42 @@ describe('App', () => {
     });
   }
 
-  it('shows the Checagem placeholder screen', async () => {
+  it('shows the contract validation entry point on Checagem, without the "em breve" notice', async () => {
     const fixture = await criarApp(true);
     const router = TestBed.inject(Router);
 
     await router.navigateByUrl('/checagem');
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    const compiled = fixture.nativeElement as HTMLElement;
+    const pagina = (fixture.nativeElement as HTMLElement).querySelector('app-checagem-page');
     expect(router.url).toBe('/checagem');
-    expect(compiled.querySelector('app-checagem-page')?.textContent).toContain('Checagem');
+    expect(pagina?.textContent).toContain('Checagem');
+    expect(pagina?.textContent).toContain('Abrir arquivo de contratos');
+    expect(pagina?.textContent).not.toContain('Em breve');
   });
+
+  for (const rota of ['/checagem/EX0001', '/checagem/EX0001/resumo']) {
+    it(`sends ${rota} back to /checagem when no contracts file is loaded`, async () => {
+      const fixture = await criarApp(true);
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl(rota);
+      fixture.detectChanges();
+
+      expect(router.url).toBe('/checagem');
+    });
+
+    it(`redirects ${rota} to login without a valid session`, async () => {
+      const fixture = await criarApp(false);
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl(rota);
+      fixture.detectChanges();
+
+      expect(router.url).toBe('/login');
+    });
+  }
 
   for (const rota of ['/dashboard', '/financeiro', '/checagem']) {
     it(`still opens ${rota} by direct address with a valid session`, async () => {

@@ -4,3 +4,9 @@
 /*.csv
 /*.xlsx
 /*.numbers
+
+# Dados reais dos contratos de locação (CPF, RG, renda, contatos) — uso restrito
+# (LGPD). Este repositório e o site são PÚBLICOS: o arquivo é aberto só no
+# aparelho do validador pela tela de Checagem e nunca deve ser versionado.
+contratos.json
+**/contratos.json
