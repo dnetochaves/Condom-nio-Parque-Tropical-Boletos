@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o comportamento observável da tela de Dashboard (visão geral): o resumo em números grandes e o gráfico que o morador/síndico vê ao abrir o app, e como essa tela se integra à navegação principal como tela inicial.
+Define o comportamento observável da tela de Dashboard (visão geral): o resumo em números grandes e os gráficos do mês, no endereço `/dashboard`. O menu e a tela inicial do app são definidos em `app-navigation`.
 
 ## Requirements
 

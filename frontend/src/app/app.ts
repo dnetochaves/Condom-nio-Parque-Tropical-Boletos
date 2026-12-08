@@ -4,6 +4,23 @@ import { MatIconModule } from '@angular/material/icon';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 
+interface ItemMenu {
+  rota: string;
+  icone: string;
+  rotulo: string;
+  visivel: boolean;
+}
+
+// Dashboard e Financeiro estão ocultos do menu por enquanto (não serão usados no
+// momento); as telas e rotas continuam existindo e abrem pelo endereço direto.
+// Para reexibir um item, troque `visivel` para `true`.
+const ITENS_MENU: readonly ItemMenu[] = [
+  { rota: '/boletos', icone: 'receipt_long', rotulo: 'Boletos', visivel: true },
+  { rota: '/checagem', icone: 'check_circle', rotulo: 'Checagem', visivel: true },
+  { rota: '/dashboard', icone: 'dashboard', rotulo: 'Dashboard', visivel: false },
+  { rota: '/financeiro', icone: 'bar_chart', rotulo: 'Financeiro', visivel: false },
+];
+
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule],
   selector: 'app-root',
@@ -22,4 +39,6 @@ export class App {
   );
 
   protected readonly emLogin = computed(() => this.url().startsWith('/login'));
+
+  protected readonly itensMenu = ITENS_MENU.filter((item) => item.visivel);
 }

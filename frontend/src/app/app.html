@@ -5,23 +5,12 @@
 
   @if (!emLogin()) {
     <nav class="app-shell__nav">
-      <a
-        routerLink="/"
-        routerLinkActive="app-shell__nav-item--ativo"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="app-shell__nav-item"
-      >
-        <mat-icon>dashboard</mat-icon>
-        <span>Dashboard</span>
-      </a>
-      <a routerLink="/boletos" routerLinkActive="app-shell__nav-item--ativo" class="app-shell__nav-item">
-        <mat-icon>receipt_long</mat-icon>
-        <span>Boletos</span>
-      </a>
-      <a routerLink="/financeiro" routerLinkActive="app-shell__nav-item--ativo" class="app-shell__nav-item">
-        <mat-icon>bar_chart</mat-icon>
-        <span>Financeiro</span>
-      </a>
+      @for (item of itensMenu; track item.rota) {
+        <a [routerLink]="item.rota" routerLinkActive="app-shell__nav-item--ativo" class="app-shell__nav-item">
+          <mat-icon>{{ item.icone }}</mat-icon>
+          <span>{{ item.rotulo }}</span>
+        </a>
+      }
     </nav>
   }
 </div>

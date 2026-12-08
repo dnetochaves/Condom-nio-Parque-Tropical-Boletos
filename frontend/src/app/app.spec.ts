@@ -52,7 +52,7 @@ describe('App', () => {
     expect(router.url).toBe('/login');
   });
 
-  it('shows the bottom navigation with all three tabs once authenticated', async () => {
+  it('shows only the Boletos and Checagem tabs in the bottom navigation once authenticated', async () => {
     const fixture = await criarApp(true);
     const router = TestBed.inject(Router);
 
@@ -60,6 +60,59 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.app-shell__nav-item').length).toBe(3);
+    const rotulos = Array.from(compiled.querySelectorAll('.app-shell__nav-item')).map((item) =>
+      (item.textContent ?? '').trim()
+    );
+    expect(rotulos.length).toBe(2);
+    expect(rotulos[0]).toContain('Boletos');
+    expect(rotulos[1]).toContain('Checagem');
+    expect(rotulos.some((rotulo) => rotulo.includes('Dashboard'))).toBe(false);
+    expect(rotulos.some((rotulo) => rotulo.includes('Financeiro'))).toBe(false);
   });
+
+  for (const rota of ['/', '/endereco-que-nao-existe']) {
+    it(`opens Boletos when navigating to ${rota} with a valid session`, async () => {
+      const fixture = await criarApp(true);
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl(rota);
+      fixture.detectChanges();
+
+      expect(router.url).toBe('/boletos');
+    });
+  }
+
+  it('shows the Checagem placeholder screen', async () => {
+    const fixture = await criarApp(true);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/checagem');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/checagem');
+    expect(compiled.querySelector('app-checagem-page')?.textContent).toContain('Checagem');
+  });
+
+  for (const rota of ['/dashboard', '/financeiro', '/checagem']) {
+    it(`still opens ${rota} by direct address with a valid session`, async () => {
+      const fixture = await criarApp(true);
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl(rota);
+      fixture.detectChanges();
+
+      expect(router.url).toBe(rota);
+    });
+
+    it(`still redirects ${rota} to login without a valid session`, async () => {
+      const fixture = await criarApp(false);
+      const router = TestBed.inject(Router);
+
+      await router.navigateByUrl(rota);
+      fixture.detectChanges();
+
+      expect(router.url).toBe('/login');
+    });
+  }
 });
