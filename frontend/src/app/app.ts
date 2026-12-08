@@ -16,7 +16,7 @@ interface ItemMenu {
 // Para reexibir um item, troque `visivel` para `true`.
 const ITENS_MENU: readonly ItemMenu[] = [
   { rota: '/boletos', icone: 'receipt_long', rotulo: 'Boletos', visivel: true },
-  { rota: '/checagem', icone: 'check_circle', rotulo: 'Checagem', visivel: true },
+  { rota: '/contratos', icone: 'description', rotulo: 'Contratos', visivel: true },
   { rota: '/dashboard', icone: 'dashboard', rotulo: 'Dashboard', visivel: false },
   { rota: '/financeiro', icone: 'bar_chart', rotulo: 'Financeiro', visivel: false },
 ];

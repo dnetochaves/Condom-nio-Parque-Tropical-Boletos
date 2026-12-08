@@ -38,11 +38,3 @@ body {
 }
 /* You can add global styles to this file, and also import other style files */
 
-// Checagem: os três botões Correto / Incorreto / Não consta precisam caber lado
-// a lado em celular de 360px (o conteúdo interno do toggle não é alcançável pelo
-// estilo do componente).
-.item__botoes .mat-button-toggle-label-content {
-  padding: 0 4px;
-  font-size: 13px;
-  letter-spacing: 0;
-}

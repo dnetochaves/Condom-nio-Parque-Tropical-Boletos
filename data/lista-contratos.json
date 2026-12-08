@@ -1,0 +1,282 @@
+{
+  "empresa": "Chaves Imobiliária",
+  "titulo": "Contratos de locação - Condomínio Parque Tropical",
+  "situacaoEm": "08/12/2026",
+  "proprietario": "Dmeval Angélico Chaves",
+  "comoLer": "Como ler: \"Prazo vigente\" quer dizer que a data de fim do contrato ainda não passou. \"Prazo encerrado\" quer dizer que a data de fim já passou; nesses casos é preciso confirmar se o contrato foi prorrogado, renovado ou rescindido. Nomes e datas foram lidos dos contratos nas pastas.",
+  "contratos": [
+    {
+      "pasta": "02FL1103",
+      "imovel": "1103 Flores",
+      "inicio": "12/06/2025",
+      "fim": "12/12/2027",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Ivan Del Bianco Luchesi", "estadoCivil": "casado" },
+        { "nome": "Juliana Tourinho Santana", "estadoCivil": "casada" }
+      ],
+      "observacao": ""
+    },
+    {
+      "pasta": "08SL0903",
+      "imovel": "903 Sol",
+      "inicio": "19/08/2024",
+      "fim": "19/02/2027",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Pedro Vieira Barbosa", "estadoCivil": "união estável" },
+        { "nome": "Roberta Andrade Brasileiro", "estadoCivil": "união estável" }
+      ],
+      "observacao": ""
+    },
+    {
+      "pasta": "09SL1303",
+      "imovel": "1303 Sol",
+      "inicio": "18/11/2025",
+      "fim": "18/05/2028",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Helder Silva de Góes", "estadoCivil": "união estável" },
+        { "nome": "Stefania Kreitlon Carolino", "estadoCivil": "união estável" }
+      ],
+      "observacao": ""
+    },
+    {
+      "pasta": "12JD0404",
+      "imovel": "0404 Jardim",
+      "inicio": "14/04/2025",
+      "fim": "14/10/2028",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Adriano Sampaio Silva", "estadoCivil": "casado" },
+        { "nome": "Camila Araujo Sampaio", "estadoCivil": "casada" }
+      ],
+      "observacao": "Início difere da planilha (14/04/2026)."
+    },
+    {
+      "pasta": "17LG1004",
+      "imovel": "1004 Lagoa",
+      "inicio": "10/12/2024",
+      "fim": "10/06/2027",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Hugo Lima de Souza Carmo", "estadoCivil": "casado" },
+        { "nome": "Luiza Venezia Figueiredo Carmo", "estadoCivil": "casada" }
+      ],
+      "observacao": ""
+    },
+    {
+      "pasta": "18LG1402",
+      "imovel": "1402 Lagoa",
+      "inicio": "10/08/2026",
+      "fim": "10/02/2029",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Rafael de Brito Santos", "estadoCivil": "casado" },
+        { "nome": "Neyse Menezes Lobo", "estadoCivil": "casada" }
+      ],
+      "observacao": "Adendo na pasta; fim difere da planilha."
+    },
+    {
+      "pasta": "19LU1104",
+      "imovel": "1104 Lua",
+      "inicio": "16/11/2026",
+      "fim": "16/05/2029",
+      "prazo": "vigente",
+      "locatarios": [{ "nome": "Matheus de Andrade Santos", "estadoCivil": "solteiro" }],
+      "observacao": "Novo: reajuste em 16/11/2027."
+    },
+    {
+      "pasta": "20LU1403",
+      "imovel": "1403 Lua",
+      "inicio": "01/08/2026",
+      "fim": "01/02/2029",
+      "prazo": "vigente",
+      "locatarios": [{ "nome": "Ana Paula Menezes de Oliveira", "estadoCivil": "viúva" }],
+      "observacao": "Novo (08/2026)."
+    },
+    {
+      "pasta": "22MR0103",
+      "imovel": "0103 Mar",
+      "inicio": "19/05/2025",
+      "fim": "19/11/2027",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Tato Galvão Moreno", "estadoCivil": "união estável" },
+        { "nome": "Manuela Andrade Ribeiro", "estadoCivil": "união estável" }
+      ],
+      "observacao": ""
+    },
+    {
+      "pasta": "25VT0003",
+      "imovel": "0003 Vento",
+      "inicio": "16/11/2026",
+      "fim": "16/05/2029",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Dilson Jatahy Fonseca Neto", "estadoCivil": "casado" },
+        { "nome": "Morgana Lordelo Jatahy Fonseca", "estadoCivil": "casada" }
+      ],
+      "observacao": "Novo: reajuste em 16/11/2027."
+    },
+    {
+      "pasta": "27VT0504",
+      "imovel": "504 Vento",
+      "inicio": "01/01/2026",
+      "fim": "30/06/2028",
+      "prazo": "vigente",
+      "locatarios": [
+        { "nome": "Silvio Celli Filho", "estadoCivil": "casado" },
+        { "nome": "Maria Aparecida Celli", "estadoCivil": "casada" }
+      ],
+      "observacao": "Ocupação com promessa de compra e venda; pasta com outro nome."
+    },
+    {
+      "pasta": "03FL1401",
+      "imovel": "1401 Flores",
+      "inicio": "19/05/2023",
+      "fim": "19/11/2025",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Leilane Maiolini Mendes", "estadoCivil": null },
+        { "nome": "Vinicius de Oliveira Santos", "estadoCivil": null }
+      ],
+      "observacao": "Reajuste 2026 na pasta: provavelmente ativo."
+    },
+    {
+      "pasta": "05NT1104",
+      "imovel": "1104 Natureza",
+      "inicio": "30/06/2023",
+      "fim": "30/12/2025",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Valdir Luis Rosa", "estadoCivil": "casado" },
+        { "nome": "Lilian Letícia Nato Rosa", "estadoCivil": "casada" }
+      ],
+      "observacao": "Pagamentos de 2026 na pasta: provavelmente ativo."
+    },
+    {
+      "pasta": "06NT1404",
+      "imovel": "1404 Natureza",
+      "inicio": "22/12/2023",
+      "fim": "22/06/2026",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Michel Martins da Silva Marinho", "estadoCivil": "casado" },
+        { "nome": "Carla Rodrigues Estrela Marinho", "estadoCivil": "casada" }
+      ],
+      "observacao": "Sem aditivo na pasta."
+    },
+    {
+      "pasta": "07SL0603",
+      "imovel": "0603 Sol",
+      "inicio": "25/09/2021",
+      "fim": "25/03/2024",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Gustavo Messeder dos Santos", "estadoCivil": "casado" },
+        { "nome": "Carla Cardoso de Castro", "estadoCivil": "casada" }
+      ],
+      "observacao": "Com fiadores. Renovação assinada em 06/2025; conferir datas."
+    },
+    {
+      "pasta": "10JD0102",
+      "imovel": "0102 Jardim",
+      "inicio": "28/12/2023",
+      "fim": "28/06/2026",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Bruno Frederico Ramos Ottoni", "estadoCivil": "casado" },
+        { "nome": "Juliana Oliveira Silva", "estadoCivil": "casada" }
+      ],
+      "observacao": "Sem aditivo na pasta."
+    },
+    {
+      "pasta": "11JD0402",
+      "imovel": "0402 Jardim",
+      "inicio": "20/07/2022",
+      "fim": "20/01/2025",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Ricardo José de Sousa Farias Junior", "estadoCivil": "casado" },
+        { "nome": "Susa Guerrieri Romero Farias", "estadoCivil": "casada" }
+      ],
+      "observacao": "Vence dia 05 do mês seguinte."
+    },
+    {
+      "pasta": "13JD1104",
+      "imovel": "1104 Jardim",
+      "inicio": "01/11/2020",
+      "fim": "02/05/2023",
+      "prazo": "encerrado",
+      "locatarios": [{ "nome": "Enaldo Machado Avila", "estadoCivil": "casado" }],
+      "observacao": "Contrato digitalizado; esposa não nomeada."
+    },
+    {
+      "pasta": "14JD1304",
+      "imovel": "1304 Jardim",
+      "inicio": "20/09/2023",
+      "fim": "20/03/2026",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Guilherme Henrique Teles Ferreira", "estadoCivil": "casado" },
+        { "nome": "Ívina de Araujo Wanderley Romeiro", "estadoCivil": "casada" }
+      ],
+      "observacao": "Sem aditivo na pasta."
+    },
+    {
+      "pasta": "15JD1401",
+      "imovel": "1401 Jardim",
+      "inicio": "17/10/2023",
+      "fim": "17/03/2026",
+      "prazo": "encerrado",
+      "locatarios": [{ "nome": "Marcos Antônio Amorim", "estadoCivil": null }],
+      "observacao": "Estado civil não consta."
+    },
+    {
+      "pasta": "16LG0703",
+      "imovel": "703 Lagoa",
+      "inicio": "23/05/2023",
+      "fim": "23/11/2025",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Samuel Andrade Sousa da Silva", "estadoCivil": "casado" },
+        { "nome": "Patrycia Santana do Nascimento", "estadoCivil": "casada" }
+      ],
+      "observacao": "Sem aditivo na pasta."
+    },
+    {
+      "pasta": "21MR0003",
+      "imovel": "003 Mar",
+      "inicio": "25/10/2019",
+      "fim": "26/04/2022",
+      "prazo": "encerrado",
+      "locatarios": [{ "nome": "Silvio José Piauhy Falcão", "estadoCivil": "divorciado" }],
+      "observacao": "Contrato é só uma imagem."
+    },
+    {
+      "pasta": "24MR1204",
+      "imovel": "1204 Mar",
+      "inicio": "24/09/2021",
+      "fim": "25/03/2024",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "Antônio Fábio Dantas Filho", "estadoCivil": "casado" },
+        { "nome": "Maria Beatriz Messeder dos Santos Dantas", "estadoCivil": "casada" }
+      ],
+      "observacao": "Mesmos nomes dos fiadores do 07SL0603: conferir."
+    },
+    {
+      "pasta": "28VT1201",
+      "imovel": "1201 Vento",
+      "inicio": "19/11/2018",
+      "fim": "20/05/2021",
+      "prazo": "encerrado",
+      "locatarios": [
+        { "nome": "André Luiz da Silva Lira", "estadoCivil": "casado" },
+        { "nome": "Karina Bobel Rodriguez Gonzalez", "estadoCivil": "casada" }
+      ],
+      "observacao": "Contrato é só uma imagem (OCR)."
+    }
+  ]
+}

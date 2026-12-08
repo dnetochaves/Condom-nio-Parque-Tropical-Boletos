@@ -1,0 +1,215 @@
+// Visual inspirado no PDF "LISTA DE CONTRATOS - 08-12-2026" da Chaves Imobiliária.
+$azul-escuro: #14365c;
+$verde-claro: #e8f5e9;
+$amarelo-claro: #fff6d9;
+$borda: #c9d1d9;
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.cabecalho {
+  height: auto;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 8px 8px 8px 16px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.cabecalho__titulo {
+  font: var(--mat-sys-title-medium);
+}
+
+.cabecalho__compartilhar {
+  color: inherit;
+}
+
+.conteudo {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 12px 24px;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.aviso--erro {
+  color: var(--mat-sys-error);
+}
+
+.documento__empresa {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: $azul-escuro;
+}
+
+.documento__titulo {
+  margin: 6px 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111;
+}
+
+.documento__resumo,
+.documento__como-ler {
+  margin: 4px 0;
+  font-size: 12px;
+  color: #666;
+  white-space: pre-wrap;
+}
+
+.documento__como-ler {
+  margin-top: 10px;
+}
+
+.secao__titulo {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: $azul-escuro;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 6px 8px;
+    background: $azul-escuro;
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    border: 1px solid $azul-escuro;
+  }
+
+  td {
+    padding: 8px;
+    vertical-align: top;
+    border: 1px solid $borda;
+  }
+}
+
+.tabela--vigente tbody tr:nth-child(even) {
+  background: $verde-claro;
+}
+
+.tabela--encerrado tbody tr:nth-child(even) {
+  background: $amarelo-claro;
+}
+
+.tabela__pasta {
+  white-space: nowrap;
+}
+
+.locatarios,
+.locatario {
+  display: block;
+}
+
+.locatario__civil {
+  color: #888;
+}
+
+.tabela__observacao {
+  width: 22%;
+  font-size: 12px;
+  color: #555;
+}
+
+.rodape {
+  margin: 24px 0 0;
+  font-size: 11px;
+  color: #888;
+}
+
+// Celular: cada contrato vira um cartão, com o rótulo da coluna antes de cada dado.
+@media (max-width: 719px) {
+  .tabela {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      margin-bottom: 10px;
+      border: 1px solid $borda;
+      border-left: 4px solid $azul-escuro;
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 8px;
+      padding: 6px 10px;
+      border: none;
+      border-bottom: 1px solid #eef0f2;
+      overflow-wrap: anywhere;
+
+      &::before {
+        content: attr(data-rotulo);
+        font-weight: 600;
+        color: $azul-escuro;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .tabela__pasta {
+      background: $azul-escuro;
+      color: #fff;
+      font-weight: 600;
+
+      &::before {
+        color: #cfd8e3;
+      }
+    }
+
+    .tabela__locatarios::before {
+      content: 'Locatários';
+    }
+
+    .tabela__observacao {
+      width: auto;
+    }
+
+    .tabela__observacao--vazia {
+      display: none;
+    }
+  }
+
+  .tabela--vigente tbody tr:nth-child(even),
+  .tabela--encerrado tbody tr:nth-child(even) {
+    background: #fff;
+  }
+
+  .tabela--vigente tbody tr {
+    background: $verde-claro;
+  }
+
+  .tabela--encerrado tbody tr {
+    background: $amarelo-claro;
+  }
+}

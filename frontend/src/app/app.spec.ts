@@ -5,6 +5,8 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { AcessoService } from './features/login/acesso.service';
 import { AcessoInfo } from './features/login/acesso.model';
+import { ListaContratosService } from './features/contratos/lista-contratos.service';
+import { ListaContratos } from './features/contratos/lista-contratos.model';
 
 function fakeAcessoService(
   sessaoValida: boolean
@@ -17,10 +19,23 @@ function fakeAcessoService(
   };
 }
 
+const listaDeTeste: ListaContratos = {
+  empresa: 'Imobiliária Exemplo',
+  titulo: 'Contratos de locação - Condomínio Parque Tropical',
+  situacaoEm: '08/12/2026',
+  proprietario: 'Proprietário Exemplo',
+  comoLer: 'Como ler: texto de exemplo.',
+  contratos: [],
+};
+
 async function criarApp(sessaoValida: boolean) {
   await TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideRouter(routes), { provide: AcessoService, useValue: fakeAcessoService(sessaoValida) }],
+    providers: [
+      provideRouter(routes),
+      { provide: AcessoService, useValue: fakeAcessoService(sessaoValida) },
+      { provide: ListaContratosService, useValue: { carregar: () => of(listaDeTeste) } },
+    ],
   }).compileComponents();
   return TestBed.createComponent(App);
 }
@@ -52,7 +67,7 @@ describe('App', () => {
     expect(router.url).toBe('/login');
   });
 
-  it('shows only the Boletos and Checagem tabs in the bottom navigation once authenticated', async () => {
+  it('shows only the Boletos and Contratos tabs in the bottom navigation once authenticated', async () => {
     const fixture = await criarApp(true);
     const router = TestBed.inject(Router);
 
@@ -65,7 +80,7 @@ describe('App', () => {
     );
     expect(rotulos.length).toBe(2);
     expect(rotulos[0]).toContain('Boletos');
-    expect(rotulos[1]).toContain('Checagem');
+    expect(rotulos[1]).toContain('Contratos');
     expect(rotulos.some((rotulo) => rotulo.includes('Dashboard'))).toBe(false);
     expect(rotulos.some((rotulo) => rotulo.includes('Financeiro'))).toBe(false);
   });
@@ -82,44 +97,33 @@ describe('App', () => {
     });
   }
 
-  it('shows the contract validation entry point on Checagem, without the "em breve" notice', async () => {
+  it('opens the Contratos list by direct address with a valid session', async () => {
     const fixture = await criarApp(true);
     const router = TestBed.inject(Router);
 
-    await router.navigateByUrl('/checagem');
+    await router.navigateByUrl('/contratos');
     fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
-    const pagina = (fixture.nativeElement as HTMLElement).querySelector('app-checagem-page');
-    expect(router.url).toBe('/checagem');
-    expect(pagina?.textContent).toContain('Checagem');
-    expect(pagina?.textContent).toContain('Abrir arquivo de contratos');
-    expect(pagina?.textContent).not.toContain('Em breve');
+    const pagina = (fixture.nativeElement as HTMLElement).querySelector('app-contratos-page');
+    expect(router.url).toBe('/contratos');
+    expect(pagina?.textContent).toContain('Contratos de locação - Condomínio Parque Tropical');
   });
 
-  for (const rota of ['/checagem/EX0001', '/checagem/EX0001/resumo']) {
-    it(`sends ${rota} back to /checagem when no contracts file is loaded`, async () => {
+  for (const rota of ['/checagem', '/checagem/EX0001', '/checagem/EX0001/resumo']) {
+    it(`redirects the old address ${rota} to /contratos`, async () => {
       const fixture = await criarApp(true);
       const router = TestBed.inject(Router);
 
       await router.navigateByUrl(rota);
       fixture.detectChanges();
 
-      expect(router.url).toBe('/checagem');
-    });
-
-    it(`redirects ${rota} to login without a valid session`, async () => {
-      const fixture = await criarApp(false);
-      const router = TestBed.inject(Router);
-
-      await router.navigateByUrl(rota);
-      fixture.detectChanges();
-
-      expect(router.url).toBe('/login');
+      expect(router.url).toBe('/contratos');
     });
   }
 
-  for (const rota of ['/dashboard', '/financeiro', '/checagem']) {
+  for (const rota of ['/dashboard', '/financeiro', '/contratos']) {
     it(`still opens ${rota} by direct address with a valid session`, async () => {
       const fixture = await criarApp(true);
       const router = TestBed.inject(Router);

@@ -1,0 +1,77 @@
+<mat-toolbar class="cabecalho">
+  <span class="cabecalho__titulo">Contratos</span>
+  <button mat-button type="button" class="cabecalho__compartilhar" (click)="compartilhar()">
+    <mat-icon>share</mat-icon> Compartilhar
+  </button>
+</mat-toolbar>
+
+<main class="conteudo">
+  @switch (estado().tipo) {
+    @case ('carregando') {
+      <p class="aviso">Carregando a lista de contratos…</p>
+    }
+    @case ('erro') {
+      <p class="aviso aviso--erro" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon> Não foi possível carregar a lista de contratos.
+      </p>
+    }
+    @case ('ok') {
+      @if (lista(); as l) {
+        <header class="documento">
+          <p class="documento__empresa">{{ l.empresa }}</p>
+          <h1 class="documento__titulo">{{ l.titulo }}</h1>
+          <p class="documento__resumo">{{ resumo() }}</p>
+          <p class="documento__como-ler">{{ l.comoLer }}</p>
+        </header>
+
+        @for (secao of secoes(); track secao.prazo) {
+          <section class="secao" [attr.aria-labelledby]="'secao-' + secao.prazo">
+            <h2 class="secao__titulo" [id]="'secao-' + secao.prazo">
+              {{ secao.titulo }} ({{ secao.contratos.length }})
+            </h2>
+            <table class="tabela" [class]="'tabela tabela--' + secao.prazo">
+              <thead>
+                <tr>
+                  @for (coluna of colunas; track coluna) {
+                    <th scope="col">{{ coluna }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (contrato of secao.contratos; track contrato.pasta) {
+                  <tr [attr.data-pasta]="contrato.pasta">
+                    <td [attr.data-rotulo]="colunas[0]" class="tabela__pasta">{{ contrato.pasta }}</td>
+                    <td [attr.data-rotulo]="colunas[1]">{{ contrato.imovel }}</td>
+                    <td [attr.data-rotulo]="colunas[2]">{{ contrato.inicio }}</td>
+                    <td [attr.data-rotulo]="colunas[3]">{{ contrato.fim }}</td>
+                    <td [attr.data-rotulo]="colunas[4]" class="tabela__locatarios">
+                      <span class="locatarios">
+                        @for (locatario of contrato.locatarios; track $index) {
+                          <span class="locatario"
+                            >{{ locatario.nome }}
+                            @if (locatario.estadoCivil) {
+                              <span class="locatario__civil">({{ locatario.estadoCivil }})</span>
+                            }
+                          </span>
+                        }
+                      </span>
+                    </td>
+                    <td
+                      [attr.data-rotulo]="colunas[5]"
+                      class="tabela__observacao"
+                      [class.tabela__observacao--vazia]="!contrato.observacao"
+                    >
+                      {{ contrato.observacao }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+
+        <p class="rodape">{{ l.empresa }} - lista de contratos</p>
+      }
+    }
+  }
+</main>
