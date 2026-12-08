@@ -6,24 +6,6 @@ Define o comportamento observável da tela de Dashboard (visão geral): o resumo
 
 ## Requirements
 
-### Requirement: Tela de Dashboard como tela inicial do app
-Ao abrir o app sem nenhum caminho específico (rota raiz), o sistema SHALL exibir a tela de Dashboard.
-
-#### Scenario: App abre direto no Dashboard
-- **WHEN** o usuário abre o app pela URL raiz, sem especificar nenhuma outra rota
-- **THEN** a tela exibida é a de Dashboard, com seus números em destaque e gráfico
-
-### Requirement: Item de Dashboard no menu de navegação
-O menu de navegação principal do app SHALL exibir um item para a tela de Dashboard, além dos itens já existentes para Boletos e Financeiro, permitindo alternar entre as três telas a qualquer momento.
-
-#### Scenario: Menu exibe os três itens de navegação
-- **WHEN** o usuário está em qualquer uma das telas do app (Dashboard, Boletos ou Financeiro)
-- **THEN** o menu de navegação exibe os três itens (Dashboard, Boletos, Financeiro), cada um com ícone e rótulo, e o item correspondente à tela atual aparece destacado como ativo
-
-#### Scenario: Navegar para o Dashboard a partir de outra tela
-- **WHEN** o usuário toca no item "Dashboard" do menu estando em outra tela do app
-- **THEN** o app exibe a tela de Dashboard
-
 ### Requirement: Números em destaque (KPIs) do mês
 A tela de Dashboard SHALL exibir, em destaque e com tipografia grande, ao menos os seguintes números calculados a partir dos dados financeiros já carregados: quantidade de boletos do mês corrente, valor total dos boletos do mês corrente, total recebido (créditos) no período do extrato carregado, e total de taxas cobradas pela plataforma (boleto + Asaas + Serasa) no período.
 

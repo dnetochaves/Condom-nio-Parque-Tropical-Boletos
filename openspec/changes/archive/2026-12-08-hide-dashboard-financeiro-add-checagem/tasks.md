@@ -16,6 +16,6 @@
 ## 4. Spec e publicação
 
 - [x] 4.1 Ajustar a frase de Purpose de `openspec/specs/dashboard-overview-page/spec.md` para não chamar o Dashboard de tela inicial, e verificar com `openspec validate --strict` passando para o change.
-- [ ] 4.2 Rodar `./scripts/publish-site.sh` e verificar que o build termina sem erros e os arquivos publicados na raiz foram atualizados.
+- [x] 4.2 Rodar `./scripts/publish-site.sh` e verificar que o build termina sem erros e os arquivos publicados na raiz foram atualizados.
 - [x] 4.3 Abrir o site publicado localmente, logar com o token atual e verificar: o app abre em Boletos, o menu mostra só "Boletos" e "Checagem", a Checagem exibe o aviso, `/dashboard` e `/financeiro` abertos pelo endereço ainda exibem as telas, e não há erros no console.
-- [ ] 4.4 Pedir confirmação ao usuário antes de fazer commit e push; depois do push, lembrar de conferir o site publicado após o Railway reimplantar.
+- [x] 4.4 Pedir confirmação ao usuário antes de fazer commit e push; depois do push, lembrar de conferir o site publicado após o Railway reimplantar.
