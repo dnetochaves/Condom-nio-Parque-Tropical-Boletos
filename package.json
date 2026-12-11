@@ -1,0 +1,14 @@
+{
+  "name": "condominio-parque-tropical-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor do site do Condomínio Parque Tropical (serve o app Angular publicado e a publicação de Contratos).",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "test": "node --test server/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

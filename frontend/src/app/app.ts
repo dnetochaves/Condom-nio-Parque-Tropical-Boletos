@@ -38,7 +38,11 @@ export class App {
     { initialValue: this.router.url }
   );
 
-  protected readonly emLogin = computed(() => this.url().startsWith('/login'));
+  // Sem menu inferior no login e nas páginas públicas (sem sessão).
+  protected readonly semMenu = computed(() => {
+    const url = this.url();
+    return url.startsWith('/login') || url.startsWith('/publico');
+  });
 
   protected readonly itensMenu = ITENS_MENU.filter((item) => item.visivel);
 }

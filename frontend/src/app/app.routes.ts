@@ -15,6 +15,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/contratos/contratos-page').then((m) => m.ContratosPage),
     canActivate: [authGuard],
   },
+  // Lista de Contratos publicada por link (sem login); o servidor só entrega a lista se a publicação estiver ligada.
+  {
+    path: 'publico/contratos',
+    loadComponent: () =>
+      import('./features/contratos/publico-contratos-page').then((m) => m.PublicoContratosPage),
+  },
   // A antiga Checagem (validação de contratos) foi substituída pela lista de Contratos.
   { path: 'checagem', redirectTo: 'contratos', pathMatch: 'full' },
   { path: 'checagem/**', redirectTo: 'contratos' },

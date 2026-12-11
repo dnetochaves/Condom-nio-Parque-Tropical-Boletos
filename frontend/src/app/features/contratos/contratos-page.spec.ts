@@ -5,11 +5,28 @@ import lista from '../../../../public/data/lista-contratos.json';
 import { ContratosPage } from './contratos-page';
 import { ListaContratos } from './lista-contratos.model';
 import { ListaContratosService } from './lista-contratos.service';
+import { PublicacaoContratosService } from './publicacao-contratos.service';
 
-async function criarPagina(carregar: () => Observable<ListaContratos>) {
+interface PublicacaoFalsa {
+  estado: () => Observable<boolean>;
+  definir: (publica: boolean) => Observable<boolean>;
+}
+
+const publicacaoDesligada = (): PublicacaoFalsa => ({
+  estado: () => of(false),
+  definir: (publica) => of(publica),
+});
+
+async function criarPagina(
+  carregar: () => Observable<ListaContratos>,
+  publicacao: PublicacaoFalsa = publicacaoDesligada()
+) {
   await TestBed.configureTestingModule({
     imports: [ContratosPage],
-    providers: [{ provide: ListaContratosService, useValue: { carregar } }],
+    providers: [
+      { provide: ListaContratosService, useValue: { carregar } },
+      { provide: PublicacaoContratosService, useValue: publicacao },
+    ],
   }).compileComponents();
   const fixture = TestBed.createComponent(ContratosPage);
   fixture.detectChanges();
@@ -156,6 +173,124 @@ describe('ContratosPage', () => {
       await vi.waitFor(() => expect(abrir).toHaveBeenCalled());
 
       expect(abrir.mock.calls[0][0]).toBe('Não foi possível copiar o link.');
+    });
+  });
+
+  describe('Publicação (URL pública)', () => {
+    const urlPublica = () => location.origin + '/publico/contratos';
+    const interruptor = (pagina: HTMLElement) => pagina.querySelector('button[role="switch"]') as HTMLButtonElement;
+    const aguardar = (fn: () => void) => vi.waitFor(fn);
+
+    it('mostra "Não publicada." e nenhum endereço quando está desligada', async () => {
+      const pagina = await criarPagina(() => of(lista as ListaContratos));
+      expect(texto(pagina.querySelector('.publicacao'))).toContain('Não publicada.');
+      expect(interruptor(pagina).getAttribute('aria-checked')).toBe('false');
+      expect(pagina.querySelector('.publicacao__url')).toBeNull();
+    });
+
+    it('mostra "Publicada." com o endereço público e o botão de copiar quando está ligada', async () => {
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => of(true),
+        definir: (p) => of(p),
+      });
+      expect(texto(pagina.querySelector('.publicacao'))).toContain('Publicada.');
+      expect(interruptor(pagina).getAttribute('aria-checked')).toBe('true');
+      expect(texto(pagina.querySelector('.publicacao__url'))).toBe(urlPublica());
+      expect(pagina.querySelector('.publicacao__copiar')).not.toBeNull();
+    });
+
+    it('esconde o controle quando não consegue saber o estado da publicação', async () => {
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => throwError(() => new Error('sem servidor')),
+        definir: (p) => of(p),
+      });
+      expect(pagina.querySelector('.publicacao')).toBeNull();
+      expect(pagina.querySelector('table')).not.toBeNull();
+    });
+
+    it('liga a publicação, mostra o endereço e avisa', async () => {
+      const definir = vi.fn((p: boolean) => of(p));
+      const pagina = await criarPagina(() => of(lista as ListaContratos), { estado: () => of(false), definir });
+      const abrir = vi.spyOn(TestBed.inject(MatSnackBar), 'open');
+
+      interruptor(pagina).click();
+      await aguardar(() => expect(texto(pagina.querySelector('.publicacao'))).toContain('Publicada.'));
+
+      expect(definir).toHaveBeenCalledWith(true);
+      expect(texto(pagina.querySelector('.publicacao__url'))).toBe(urlPublica());
+      expect(abrir.mock.calls.at(-1)?.[0]).toBe('Lista publicada');
+    });
+
+    it('desliga a publicação e some o endereço', async () => {
+      const definir = vi.fn((p: boolean) => of(p));
+      const pagina = await criarPagina(() => of(lista as ListaContratos), { estado: () => of(true), definir });
+
+      interruptor(pagina).click();
+      await aguardar(() => expect(texto(pagina.querySelector('.publicacao'))).toContain('Não publicada.'));
+
+      expect(definir).toHaveBeenCalledWith(false);
+      expect(pagina.querySelector('.publicacao__url')).toBeNull();
+    });
+
+    it('mantém o estado anterior e avisa quando não consegue alterar', async () => {
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => of(false),
+        definir: () => throwError(() => new Error('sem conexão')),
+      });
+      const abrir = vi.spyOn(TestBed.inject(MatSnackBar), 'open');
+
+      interruptor(pagina).click();
+      await aguardar(() => expect(abrir).toHaveBeenCalled());
+
+      expect(abrir.mock.calls[0][0]).toBe('Não foi possível alterar a publicação.');
+      expect(texto(pagina.querySelector('.publicacao'))).toContain('Não publicada.');
+      expect(interruptor(pagina).getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('Compartilhar envia o endereço público quando a publicação está ligada', async () => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      definirNoNavigator('share', share);
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => of(true),
+        definir: (p) => of(p),
+      });
+
+      (pagina.querySelector('.cabecalho__compartilhar') as HTMLButtonElement).click();
+      await Promise.resolve();
+
+      expect(share).toHaveBeenCalledWith({
+        title: 'Contratos de locação - Condomínio Parque Tropical',
+        url: urlPublica(),
+      });
+    });
+
+    it('Compartilhar copia o endereço público quando ligada e sem compartilhamento nativo', async () => {
+      definirNoNavigator('share', undefined);
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      definirNoNavigator('clipboard', { writeText });
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => of(true),
+        definir: (p) => of(p),
+      });
+      const abrir = vi.spyOn(TestBed.inject(MatSnackBar), 'open');
+
+      (pagina.querySelector('.cabecalho__compartilhar') as HTMLButtonElement).click();
+      await vi.waitFor(() => expect(abrir).toHaveBeenCalled());
+
+      expect(writeText).toHaveBeenCalledWith(urlPublica());
+      expect(abrir.mock.calls[0][0]).toBe('Link copiado');
+    });
+
+    it('o botão "Copiar link" copia o endereço público', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      definirNoNavigator('clipboard', { writeText });
+      const pagina = await criarPagina(() => of(lista as ListaContratos), {
+        estado: () => of(true),
+        definir: (p) => of(p),
+      });
+
+      (pagina.querySelector('.publicacao__copiar') as HTMLButtonElement).click();
+      await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith(urlPublica()));
     });
   });
 });

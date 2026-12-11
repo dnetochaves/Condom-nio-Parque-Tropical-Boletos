@@ -4,3 +4,10 @@
 /*.csv
 /*.xlsx
 /*.numbers
+
+# Token de acesso em texto puro: nunca versionar (o repositório guarda só o
+# resumo em data/acesso.json). O script gerar_token_acesso.py mostra o token no terminal.
+/token-acesso.txt
+
+# Estado local da publicação de Contratos (no Railway fica num volume).
+/estado-local/

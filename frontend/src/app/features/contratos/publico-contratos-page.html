@@ -1,0 +1,18 @@
+<main class="conteudo">
+  @switch (estado().tipo) {
+    @case ('carregando') {
+      <p class="aviso">Carregando a lista de contratos…</p>
+    }
+    @case ('indisponivel') {
+      <p class="aviso" role="status">Esta lista não está disponível.</p>
+    }
+    @case ('erro') {
+      <p class="aviso aviso--erro" role="alert">Não foi possível carregar a lista de contratos.</p>
+    }
+    @case ('ok') {
+      @if (lista(); as l) {
+        <app-lista-contratos-view [lista]="l" />
+      }
+    }
+  }
+</main>

@@ -7,14 +7,15 @@ import { AcessoService } from './features/login/acesso.service';
 import { AcessoInfo } from './features/login/acesso.model';
 import { ListaContratosService } from './features/contratos/lista-contratos.service';
 import { ListaContratos } from './features/contratos/lista-contratos.model';
+import { PublicacaoContratosService } from './features/contratos/publicacao-contratos.service';
 
 function fakeAcessoService(
   sessaoValida: boolean
 ): Pick<AcessoService, 'carregar' | 'sessaoValida' | 'tokenGuardado'> {
-  const acesso: AcessoInfo = { token: 'token-de-teste', geradoEm: '', expiraEm: '' };
+  const acesso: AcessoInfo = { tokenHash: 'resumo-de-teste', geradoEm: '', expiraEm: '' };
   return {
     carregar: () => of(acesso),
-    sessaoValida: () => sessaoValida,
+    sessaoValida: () => Promise.resolve(sessaoValida),
     tokenGuardado: () => null,
   };
 }
@@ -35,6 +36,10 @@ async function criarApp(sessaoValida: boolean) {
       provideRouter(routes),
       { provide: AcessoService, useValue: fakeAcessoService(sessaoValida) },
       { provide: ListaContratosService, useValue: { carregar: () => of(listaDeTeste) } },
+      {
+        provide: PublicacaoContratosService,
+        useValue: { listaPublica: () => of(listaDeTeste), estado: () => of(false), definir: () => of(false) },
+      },
     ],
   }).compileComponents();
   return TestBed.createComponent(App);
@@ -109,6 +114,23 @@ describe('App', () => {
     const pagina = (fixture.nativeElement as HTMLElement).querySelector('app-contratos-page');
     expect(router.url).toBe('/contratos');
     expect(pagina?.textContent).toContain('Contratos de locação - Condomínio Parque Tropical');
+  });
+
+  it('opens the public Contratos page without a session, with no bottom menu', async () => {
+    const fixture = await criarApp(false);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/publico/contratos');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/publico/contratos');
+    expect(compiled.querySelector('app-publico-contratos-page')?.textContent).toContain(
+      'Contratos de locação - Condomínio Parque Tropical'
+    );
+    expect(compiled.querySelectorAll('.app-shell__nav-item').length).toBe(0);
   });
 
   for (const rota of ['/checagem', '/checagem/EX0001', '/checagem/EX0001/resumo']) {

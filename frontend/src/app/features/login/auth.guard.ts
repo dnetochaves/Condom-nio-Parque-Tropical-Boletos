@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { catchError, map, of } from 'rxjs';
+import { catchError, from, map, of, switchMap } from 'rxjs';
 import { AcessoService } from './acesso.service';
 
 export const authGuard: CanActivateFn = () => {
@@ -8,7 +8,8 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   return acessoService.carregar().pipe(
-    map((acesso) => (acessoService.sessaoValida(acesso) ? true : router.createUrlTree(['/login']))),
+    switchMap((acesso) => from(acessoService.sessaoValida(acesso))),
+    map((valida) => (valida ? true : router.createUrlTree(['/login']))),
     catchError(() => of(router.createUrlTree(['/login'])))
   );
 };

@@ -3,7 +3,7 @@
     <router-outlet></router-outlet>
   </div>
 
-  @if (!emLogin()) {
+  @if (!semMenu()) {
     <nav class="app-shell__nav">
       @for (item of itensMenu; track item.rota) {
         <a [routerLink]="item.rota" routerLinkActive="app-shell__nav-item--ativo" class="app-shell__nav-item">

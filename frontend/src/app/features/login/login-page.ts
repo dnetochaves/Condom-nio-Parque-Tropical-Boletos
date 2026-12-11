@@ -1,11 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { catchError, from, of, switchMap } from 'rxjs';
 import { AcessoService } from './acesso.service';
+import { AcessoInfo } from './acesso.model';
 
 @Component({
   selector: 'app-login-page',
@@ -20,21 +22,24 @@ export class LoginPage {
   protected readonly dados = toSignal(this.acessoService.carregar());
   protected readonly erro = signal<string | null>(null);
 
-  protected readonly mensagemInicial = computed(() => {
-    const guardado = this.acessoService.tokenGuardado();
-    if (!guardado) {
+  protected readonly mensagemInicial = toSignal(
+    this.acessoService.carregar().pipe(
+      switchMap((dados) => from(this.mensagemParaSessaoGuardada(dados))),
+      catchError(() => of(null))
+    ),
+    { initialValue: null }
+  );
+
+  private async mensagemParaSessaoGuardada(dados: AcessoInfo): Promise<string | null> {
+    if (!this.acessoService.tokenGuardado()) {
       return null;
     }
-    const dados = this.dados();
-    if (!dados) {
-      return null;
-    }
-    return this.acessoService.sessaoValida(dados)
+    return (await this.acessoService.sessaoValida(dados))
       ? null
       : 'Seu token de acesso expirou. Solicite um novo token.';
-  });
+  }
 
-  protected entrar(tokenDigitado: string): void {
+  protected async entrar(tokenDigitado: string): Promise<void> {
     const dados = this.dados();
     if (!dados) {
       this.erro.set('Não foi possível carregar as informações de acesso. Tente novamente em instantes.');
@@ -42,7 +47,14 @@ export class LoginPage {
     }
 
     const token = tokenDigitado.trim();
-    if (token !== dados.token) {
+    let correto: boolean;
+    try {
+      correto = await this.acessoService.tokenCorreto(token, dados);
+    } catch {
+      this.erro.set('Não foi possível verificar o token neste navegador. Abra o site por um endereço https.');
+      return;
+    }
+    if (!correto) {
       this.erro.set('Token incorreto.');
       return;
     }
@@ -54,6 +66,6 @@ export class LoginPage {
 
     this.acessoService.registrarLogin(token);
     this.erro.set(null);
-    this.router.navigateByUrl('/');
+    await this.router.navigateByUrl('/');
   }
 }

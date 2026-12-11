@@ -1,37 +1,28 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSlideToggleChange, MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { catchError, map, of } from 'rxjs';
-import { ContratoLista, ListaContratos, PrazoContrato } from './lista-contratos.model';
+import { ListaContratosView } from './lista-contratos-view';
+import { ListaContratos } from './lista-contratos.model';
 import { ListaContratosService } from './lista-contratos.service';
+import { CAMINHO_PUBLICO_CONTRATOS, PublicacaoContratosService } from './publicacao-contratos.service';
 
 type Estado = { tipo: 'carregando' } | { tipo: 'erro' } | { tipo: 'ok'; lista: ListaContratos };
-
-interface Secao {
-  prazo: PrazoContrato;
-  titulo: string;
-  contratos: ContratoLista[];
-}
-
-const TITULOS_SECAO: Readonly<Record<PrazoContrato, string>> = {
-  vigente: 'Prazo vigente',
-  encerrado: 'Prazo encerrado - confirmar situação',
-};
 
 /** Lista de contratos de locação, igual ao PDF da Chaves Imobiliária. Somente leitura. */
 @Component({
   selector: 'app-contratos-page',
-  imports: [MatButtonModule, MatIconModule, MatToolbarModule],
+  imports: [MatButtonModule, MatIconModule, MatSlideToggleModule, MatToolbarModule, ListaContratosView],
   templateUrl: './contratos-page.html',
   styleUrl: './contratos-page.scss',
 })
 export class ContratosPage {
   private readonly snackBar = inject(MatSnackBar);
-
-  protected readonly colunas = ['Pasta', 'Imóvel', 'Início', 'Fim', 'Locatários (como no contrato)', 'Observação'];
+  private readonly publicacao = inject(PublicacaoContratosService);
 
   private static readonly CARREGANDO: Estado = { tipo: 'carregando' };
 
@@ -50,27 +41,39 @@ export class ContratosPage {
     return estado.tipo === 'ok' ? estado.lista : null;
   });
 
-  protected readonly secoes = computed<Secao[]>(() => {
-    const contratos = this.lista()?.contratos ?? [];
-    return (['vigente', 'encerrado'] as const).map((prazo) => ({
-      prazo,
-      titulo: TITULOS_SECAO[prazo],
-      contratos: contratos.filter((c) => c.prazo === prazo),
-    }));
+  /** A URL pública está ligada? `null` enquanto não se sabe (ou se o servidor não respondeu): o controle fica oculto. */
+  protected readonly publica = toSignal(this.publicacao.estado().pipe(catchError(() => of(null))), {
+    initialValue: null as boolean | null,
   });
+  private readonly estadoPublica = signal<boolean | null | undefined>(undefined);
+  protected readonly publicada = computed(() => this.estadoPublica() ?? this.publica());
+  protected readonly alterando = signal(false);
 
-  protected readonly resumo = computed(() => {
-    const lista = this.lista();
-    if (!lista) return '';
-    const [vigentes, encerrados] = this.secoes().map((s) => s.contratos.length);
-    return (
-      `Situação em ${lista.situacaoEm} | ${lista.contratos.length} contratos: ` +
-      `${vigentes} com prazo vigente e ${encerrados} com prazo encerrado | Proprietário: ${lista.proprietario}`
-    );
-  });
+  protected readonly urlPublica = computed(() => location.origin + CAMINHO_PUBLICO_CONTRATOS);
+
+  protected alternar(evento: MatSlideToggleChange): void {
+    const anterior = this.publicada() === true;
+    this.alterando.set(true);
+    this.publicacao.definir(evento.checked).subscribe({
+      next: (ligada) => {
+        this.estadoPublica.set(ligada);
+        this.alterando.set(false);
+        this.snackBar.open(ligada ? 'Lista publicada' : 'Lista despublicada', 'OK', { duration: 3000 });
+      },
+      error: () => {
+        evento.source.checked = anterior;
+        this.alterando.set(false);
+        this.snackBar.open('Não foi possível alterar a publicação.', 'OK', { duration: 3000 });
+      },
+    });
+  }
+
+  protected async copiarLinkPublico(): Promise<void> {
+    await this.copiar(this.urlPublica());
+  }
 
   protected async compartilhar(): Promise<void> {
-    const url = location.href;
+    const url = this.publicada() === true ? this.urlPublica() : location.href;
     const titulo = this.lista()?.titulo ?? 'Contratos de locação';
     if (typeof navigator.share === 'function') {
       try {
@@ -80,6 +83,10 @@ export class ContratosPage {
       }
       return;
     }
+    await this.copiar(url);
+  }
+
+  private async copiar(url: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(url);
       this.snackBar.open('Link copiado', 'OK', { duration: 3000 });
