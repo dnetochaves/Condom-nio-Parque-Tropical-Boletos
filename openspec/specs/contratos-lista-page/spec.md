@@ -31,15 +31,15 @@ Cada seção SHALL listar seus contratos na mesma ordem do PDF, com as colunas P
 - **THEN** o locatário aparece só com o nome, sem parênteses, e a observação é "Estado civil não consta."
 
 ### Requirement: Somente leitura e compartilhável
-A tela de Contratos SHALL ser somente leitura: ela SHALL NOT oferecer campos editáveis, marcações nem ações que alterem os dados. A tela SHALL oferecer um botão "Compartilhar" que usa o compartilhamento nativo do aparelho, quando houver, com o título da lista e o endereço da página. Sem compartilhamento nativo, o botão SHALL copiar o endereço da página e avisar que o link foi copiado.
+A tela de Contratos SHALL ser somente leitura em relação à lista: ela SHALL NOT oferecer campos editáveis, marcações nem ações que alterem os contratos exibidos. O único controle que muda algo é o liga/desliga da URL pública (ver `contratos-url-publica`), que não altera a lista. A tela SHALL oferecer um botão "Compartilhar" que usa o compartilhamento nativo do aparelho, quando houver, com o título da lista e o endereço a compartilhar: o da URL pública quando a publicação está ligada, ou o da própria página quando está desligada. Sem compartilhamento nativo, o botão SHALL copiar esse endereço e avisar que o link foi copiado.
 
 #### Scenario: Compartilhar no celular
 - **WHEN** a pessoa toca em "Compartilhar" num aparelho com compartilhamento nativo
-- **THEN** abre o compartilhamento do aparelho com o endereço da página de Contratos
+- **THEN** abre o compartilhamento do aparelho com o endereço a compartilhar (URL pública se ligada, senão o da página de Contratos)
 
 #### Scenario: Compartilhar sem compartilhamento nativo
 - **WHEN** a pessoa toca em "Compartilhar" num navegador sem compartilhamento nativo
-- **THEN** o endereço da página é copiado e o app avisa "Link copiado"
+- **THEN** o endereço a compartilhar é copiado e o app avisa "Link copiado"
 
 ### Requirement: Tela de Contratos protegida pelo login
 A tela de Contratos SHALL seguir as mesmas regras de acesso das demais telas do app. Quem recebe o link e não tem sessão válida SHALL ser levado à tela de login.
