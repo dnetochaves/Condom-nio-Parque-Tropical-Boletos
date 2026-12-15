@@ -1,14 +1,16 @@
 // Visual inspirado no PDF "LISTA DE CONTRATOS - 08-12-2026" da Chaves Imobiliária.
-$azul-escuro: #14365c;
-$verde-claro: #e8f5e9;
-$amarelo-claro: #fff6d9;
-$borda: #c9d1d9;
+// Cores via variáveis CSS: a tela de Contratos usa o azul do PDF; a página pública troca pela identidade da Chaves.
+$azul-escuro: var(--lista-destaque, #14365c);
+$verde-claro: var(--lista-linha-a, #e8f5e9);
+$amarelo-claro: var(--lista-linha-b, #fff6d9);
+$borda: var(--lista-borda, #c9d1d9);
 
 :host {
   display: block;
 }
 
 .documento__empresa {
+  display: var(--lista-empresa-display, block);
   margin: 0;
   font-size: 26px;
   font-weight: 700;
@@ -19,14 +21,14 @@ $borda: #c9d1d9;
   margin: 6px 0 4px;
   font-size: 18px;
   font-weight: 700;
-  color: #111;
+  color: var(--lista-texto, #111);
 }
 
 .documento__resumo,
 .documento__como-ler {
   margin: 4px 0;
   font-size: 12px;
-  color: #666;
+  color: var(--lista-texto-suave, #666);
   white-space: pre-wrap;
 }
 
@@ -86,10 +88,11 @@ $borda: #c9d1d9;
 .tabela__observacao {
   width: 22%;
   font-size: 12px;
-  color: #555;
+  color: var(--lista-texto-suave, #555);
 }
 
 .rodape {
+  display: var(--lista-rodape-display, block);
   margin: 24px 0 0;
   font-size: 11px;
   color: #888;

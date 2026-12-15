@@ -1,6 +1,43 @@
+// Identidade visual da Chaves Imobiliária: petróleo #0D4650, areia #D2954F, cal #F8F7F4,
+// textos em Plus Jakarta Sans. A lista (ListaContratosView) lê as cores pelas variáveis --lista-*.
+$petroleo: #0d4650;
+$areia: #d2954f;
+$cal: #f8f7f4;
+
 :host {
   display: block;
   min-height: 100%;
+  background: $cal;
+  font-family: 'Plus Jakarta Sans', var(--mat-sys-body-large-font, Roboto), system-ui, sans-serif;
+  color: #12262a;
+
+  --lista-destaque: #{$petroleo};
+  --lista-linha-a: #edf4f5;
+  --lista-linha-b: #fbf2e7;
+  --lista-borda: #c8c4bb;
+  --lista-texto: #12262a;
+  --lista-texto-suave: #4b5f63;
+  --lista-empresa-display: none;
+  --lista-rodape-display: none;
+}
+
+.marca {
+  background: $petroleo;
+  border-bottom: 4px solid $areia;
+}
+
+.marca__conteudo {
+  display: flex;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 12px;
+}
+
+.marca__logo {
+  display: block;
+  width: 200px;
+  height: auto;
 }
 
 .conteudo {
@@ -13,9 +50,30 @@
 .aviso {
   margin: 24px 0;
   font-size: 16px;
-  color: var(--mat-sys-on-surface-variant);
+  color: #4b5f63;
 }
 
 .aviso--erro {
-  color: var(--mat-sys-error);
+  color: #b23a32;
+}
+
+.rodape-marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 12px 28px;
+  border-top: 1px solid #e1ded7;
+  text-align: center;
+}
+
+.rodape-marca__logo {
+  width: 140px;
+  height: auto;
+}
+
+.rodape-marca__texto {
+  margin: 0;
+  font-size: 12px;
+  color: #4b5f63;
 }
